@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Allow custom tokens to pass through on InfinityFree Apache servers
+  # Allow custom tokens to pass through on InfinityFree Apache servers
+  RewriteCond %{HTTP:X-Admin-Token} ^(.*)$
+  RewriteRule .* - [E=HTTP_X_ADMIN_TOKEN:%1]
+  RewriteCond %{HTTP:X-Vendor-Token} ^(.*)$
+  RewriteRule .* - [E=HTTP_X_VENDOR_TOKEN:%1]
+  RewriteCond %{HTTP:X-Customer-Token} ^(.*)$
+  RewriteRule .* - [E=HTTP_X_CUSTOMER_TOKEN:%1]
+
+  # 1. API Requests should go directly to the API folder
+  RewriteRule ^api/ - [L]
+
+  # 2. Existing static files (images, CSS, JS in assets/ or dist/) should be served directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 3. Everything else (React Router URLs like /shop or /product/123) goes to the SEO router
+  RewriteRule ^ seo_router.php [L]
+</IfModule>

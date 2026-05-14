@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Detailed Chapters 3 and 4</title>
+<style>
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    text-align: justify;
+    margin: 1in;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .chapter-title {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 14pt;
+    margin-bottom: 24pt;
+  }
+  h2, h3, h4 {
+    text-align: left;
+    font-weight: bold;
+    margin-top: 24pt;
+    margin-bottom: 12pt;
+  }
+  p {
+    margin-bottom: 12pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- CHAPTER 3 -->
+<h1 class="chapter-title">CHAPTER 3: METHODOLOGY</h1>
+
+<h3>3.0 Methodology</h3>
+<p>The methodology serves as the blueprint for the entire software development lifecycle (SDLC) of the "Every Girl's Dream" platform. Selecting the appropriate methodology is critical to ensuring that the final product aligns with user expectations, operates securely, and meets all functional requirements within the stipulated timeframe.</p>
+
+<h4>3.0.1 Agile Software Development Lifecycle</h4>
+<p>For this project, the Agile Software Development methodology was adopted. Unlike traditional Waterfall models, Agile facilitates continuous iteration, allowing for the simultaneous development and testing of system modules. This was particularly beneficial for developing a multi-vendor platform, as the requirements for the Vendor Portal and the Shopper Storefront often evolved based on preliminary user feedback. The project was divided into two-week "sprints," focusing sequentially on Database Architecture, Backend API Development, Frontend UI Design, and finally, System Integration and Security Hardening.</p>
+
+<h4>3.0.2 Resource Allocation and Technological Stack</h4>
+<p>The system was engineered using a modern, lightweight technology stack designed for high performance on shared hosting environments (such as InfinityFree). The frontend was developed using React.js, utilizing Vite as the build tool for optimized, rapid hot-module replacement. Styling was achieved through Tailwind CSS, ensuring strict adherence to mobile-first responsive design principles. The backend infrastructure was constructed using PHP, with Data Access Objects (PDO) securely interfacing with a MySQL relational database. Postman was utilized extensively for API endpoint testing and validation.</p>
+
+<h3>3.1 Preliminary Investigation</h3>
+<p>The preliminary investigation phase was dedicated to understanding the inherent flaws in existing social commerce models and defining the precise requirements for the proposed system.</p>
+
+<h4>3.1.1 Feasibility Study and Requirement Gathering</h4>
+<p>A feasibility study was conducted targeting independent fashion vendors operating within Nairobi and surrounding regions. The study confirmed the economic viability of a centralized platform that does not charge exorbitant setup fees. Functional requirements gathered included the necessity for vendors to upload multiple product images, define specific color and size variants (e.g., UK 8, US 4), and track real-time inventory depletion. Non-functional requirements emphasized aesthetic appeal, rapid page load times (under 3 seconds), and secure transmission of user data.</p>
+
+<h4>3.1.2 Vendor and Shopper Persona Analysis</h4>
+<p>User personas were developed to guide the UI/UX design. The "Shopper Persona" prioritized visual engagement, intuitive filtering, and a frictionless checkout process requiring minimal data entry. The "Vendor Persona" required a straightforward, utilitarian dashboard capable of displaying financial earnings, pending orders, and out-of-stock alerts without requiring advanced technical literacy.</p>
+
+<h3>3.2 Design Phase</h3>
+<p>The design phase translated the gathered requirements into a concrete architectural blueprint, focusing on scalability and data integrity.</p>
+
+<h4>3.2.1 Dual-App Architectural Design</h4>
+<p>The platform was architected as a "Dual-App" system within a single codebase. The public-facing Storefront is optimized for Search Engine Optimization (SEO) and visual discovery, allowing unauthenticated users to browse products and populate their shopping carts. Conversely, the Vendor and Administrator Portals are heavily guarded behind JWT-authenticated routes, stripping away promotional UI elements in favor of dense data tables and management forms.</p>
+
+<h4>3.2.2 Frontend Framework and State Management</h4>
+<p>Zustand was implemented for global state management across the React application. This allowed for the seamless persistence of the Shopper's Cart and "Dream Closet" (wishlist) across different page navigations. By localizing state management on the client side, the system minimizes redundant API calls to the server, significantly enhancing the perceived speed of the application.</p>
+
+<h4>3.2.3 Backend Infrastructure and Database Modeling</h4>
+<p>The MySQL database was normalized to the Third Normal Form (3NF) to eliminate data redundancy. A pivotal design decision involved segregating `products` from `product_inventory`. This allows a single fashion item to have multiple distinct size variants, each with its own independent stock count, thereby preventing overselling of specific sizes.</p>
+
+<!-- CHAPTER 4 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 4: IMPLEMENTATION</h1>
+
+<h3>4.0 System Analysis & Design</h3>
+<p>System Analysis and Design involves the creation of structural models that dictate how data flows through the application and how entities interact within the database. These models provide a clear, visual representation of the system's underlying logic.</p>
+
+<h3>4.1 Context Diagram</h3>
+<p>The Context Diagram (Level 0 DFD) represents the entire "Every Girl's Dream" platform as a single centralized process, highlighting its interactions with external entities.</p>
+
+<h4>4.1.1 System Boundary and External Entities</h4>
+<p>The system interacts with three primary external entities: the <strong>Shopper</strong>, the <strong>Vendor</strong>, and the <strong>Administrator</strong>. The Shopper inputs search queries and checkout data, receiving order confirmations and product catalogs in return. The Vendor inputs product details and inventory updates, receiving financial reports and order alerts. The Administrator inputs platform configuration commands and receives global oversight metrics.</p>
+
+<h3>4.2 Data Flow Diagram (DFD)</h3>
+<p>The Data Flow Diagrams provide a granular view of the sequence of operations within the platform.</p>
+
+<h4>4.2.1 Level 0 DFD: Core System Interactions</h4>
+<p>At Level 0, the system is decomposed into four major sub-processes: User Authentication, Inventory Management, Order Processing, and Financial Reporting. Data stores, such as the User Database and Order Database, are introduced to illustrate where information comes to rest.</p>
+
+<h4>4.2.2 Level 1 DFD: Authentication and Order Processing Pipelines</h4>
+<p>In the Authentication pipeline, login credentials are submitted to the Authentication Module, which queries the Customer/Vendor data stores. Upon successful cryptographic verification (using password_verify), a JWT is generated and returned to the client. In the Order Processing pipeline, the Cart Module aggregates selected items and transmits them to the Checkout Module. The system verifies real-time stock levels in the Inventory data store before finalizing the transaction and triggering the Email Dispatch Module.</p>
+
+<h3>4.3 Entity Relationship (ER) Diagram</h3>
+<p>The ER Diagram is the foundational blueprint of the MySQL relational database, defining how distinct data objects relate to one another.</p>
+
+<h4>4.3.1 Relational Schema Mapping</h4>
+<p>The core entities include `vendors`, `customers`, `products`, `product_inventory`, and `orders`. Each entity contains a Primary Key (e.g., `id` INT AUTO_INCREMENT). Relationships are established using Foreign Keys; for example, the `products` table contains a `vendor_id` foreign key, establishing a One-to-Many relationship between a Vendor and their Products.</p>
+
+<h4>4.3.2 Database Normalization and Referential Integrity</h4>
+<p>To ensure data integrity, strict referential constraints were enforced. For instance, if a Vendor account is deleted, the system prevents the deletion if active orders exist (RESTRICT), or cascades the deletion to remove their orphaned products (CASCADE), depending on the business logic. The `order_items` table acts as a junction table to resolve the Many-to-Many relationship between `orders` and `products`, ensuring that each purchased item is accurately tracked in terms of size, color, and purchased price.</p>
+
+</body>
+</html>

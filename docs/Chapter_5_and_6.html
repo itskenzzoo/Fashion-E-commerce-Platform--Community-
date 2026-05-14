@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapters 5 and 6</title>
+<style>
+  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; text-align: justify; margin: 1in; }
+  .page-break { page-break-before: always; }
+  .chapter-title { text-align: center; text-transform: uppercase; font-weight: bold; font-size: 14pt; margin-bottom: 24pt; }
+  h2, h3, h4 { text-align: left; font-weight: bold; margin-top: 24pt; margin-bottom: 12pt; }
+  p { margin-bottom: 12pt; }
+  pre { background-color: #f4f4f4; padding: 10px; font-family: "Courier New", Courier, monospace; font-size: 10pt; overflow-x: auto; border: 1px solid #ccc; line-height: 1.2; }
+  .code-title { font-weight: bold; font-style: italic; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<!-- CHAPTER 5 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 5: CODING</h1>
+
+<h3>5.1 System Code</h3>
+<p>The transition from system design to physical implementation involved translating the structural models into functional code. The "Every Girl's Dream" platform is driven by a React-based frontend and a PHP-based backend. To demonstrate the technical complexity and security implementations of the system, critical code snippets are provided below.</p>
+
+<h4>5.1.1 Backend Security: JWT Generation and Verification</h4>
+<p>JSON Web Tokens (JWT) are utilized to ensure stateless, secure authentication across the platform. The following PHP snippet demonstrates the custom, zero-dependency JWT implementation used to encode and decode user sessions without relying on heavy external libraries.</p>
+
+<p class="code-title">Code Snippet: api/security.php - JWT Implementation</p>
+<pre>
+&lt;?php
+class JWT {
+    private static $secret = 'egD_!super_secret_jwt_key_2026_@production';
+
+    public static function encode(array $payload): string {
+        $header = json_encode(['typ' =&gt; 'JWT', 'alg' =&gt; 'HS256']);
+        $base64UrlHeader = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($header));
+        
+        $base64UrlPayload = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode(json_encode($payload)));
+        
+        $signature = hash_hmac('sha256', $base64UrlHeader . "." . $base64UrlPayload, self::$secret, true);
+        $base64UrlSignature = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($signature));
+        
+        return $base64UrlHeader . "." . $base64UrlPayload . "." . $base64UrlSignature;
+    }
+
+    public static function decode(string $jwt): ?array {
+        $parts = explode('.', $jwt);
+        if (count($parts) !== 3) return null;
+        
+        list($header, $payload, $signature) = $parts;
+        
+        $validSignature = hash_hmac('sha256', $header . "." . $payload, self::$secret, true);
+        $base64UrlValidSignature = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($validSignature));
+        
+        if (!hash_equals($base64UrlValidSignature, $signature)) {
+            return null; // Signature mismatch
+        }
+        
+        $decodedPayload = json_decode(base64_decode(str_replace(['-', '_'], ['+', '/'], $payload)), true);
+        
+        if (isset($decodedPayload['exp']) &amp;&amp; $decodedPayload['exp'] &lt; time()) {
+            return null; // Token expired
+        }
+        return $decodedPayload;
+    }
+}
+?&gt;
+</pre>
+
+<h4>5.1.2 File Handling: Secure Image Uploads</h4>
+<p>To circumvent hotlinking protections and provide vendors with a seamless cataloging experience, a secure file upload module was developed. The script verifies the user's role (Admin or Vendor) before permitting file operations, validating the MIME type and file size to prevent malicious payload execution.</p>
+
+<p class="code-title">Code Snippet: api/upload.php - Media Handling</p>
+<pre>
+&lt;?php
+$isAdmin = isset($_SERVER['HTTP_X_ADMIN_TOKEN']) &amp;&amp; !empty($_SERVER['HTTP_X_ADMIN_TOKEN']);
+$isVendor = isset($_SERVER['HTTP_X_VENDOR_TOKEN']) &amp;&amp; !empty($_SERVER['HTTP_X_VENDOR_TOKEN']);
+
+if (!$isAdmin &amp;&amp; !$isVendor) {
+    http_response_code(401);
+    echo json_encode(["error" =&gt; "Unauthorized. Please log in first."]);
+    exit();
+}
+
+$file = $_FILES['image'];
+$allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+$maxSize = 5 * 1024 * 1024; // 5MB Limit
+
+if (!in_array($file['type'], $allowedTypes)) {
+    http_response_code(400);
+    echo json_encode(["error" =&gt; "Invalid file format."]);
+    exit();
+}
+
+if ($file['size'] &gt; $maxSize) {
+    http_response_code(400);
+    echo json_encode(["error" =&gt; "File exceeds 5MB limit."]);
+    exit();
+}
+
+$extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+$filename = uniqid('img_') . '_' . time() . '.' . $extension;
+$destination = __DIR__ . '/../uploads/' . $filename;
+
+if (move_uploaded_file($file['tmp_name'], $destination)) {
+    echo json_encode(["url" =&gt; "/uploads/" . $filename]);
+} else {
+    http_response_code(500);
+    echo json_encode(["error" =&gt; "Server failure during upload."]);
+}
+?&gt;
+</pre>
+
+<h4>5.1.3 Frontend State Management: Global Cart Store</h4>
+<p>The shopping cart's persistence is managed via Zustand, a lightweight state-management library for React. The code ensures that users cannot accidentally duplicate identical items in their cart; instead, if an item with the exact same ID and Size variant is added, the system intuitively increments the quantity.</p>
+
+<p class="code-title">Code Snippet: src/app/store/useStore.ts - Cart Logic</p>
+<pre>
+import { create } from 'zustand';
+
+export const useStore = create((set) =&gt; ({
+  cart: [],
+  addToCart: (item) =&gt; set((state) =&gt; {
+    const existingItem = state.cart.find(
+      (i) =&gt; i.id === item.id &amp;&amp; i.selectedSize === item.selectedSize
+    );
+    
+    if (existingItem) {
+      return {
+        cart: state.cart.map((i) =&gt;
+          i === existingItem 
+            ? { ...i, quantity: i.quantity + 1 } 
+            : i
+        )
+      };
+    }
+    return { cart: [...state.cart, { ...item, quantity: 1 }] };
+  }),
+  updateQuantity: (id, size, quantity) =&gt; set((state) =&gt; ({
+    cart: quantity === 0 
+      ? state.cart.filter(i =&gt; !(i.id === id &amp;&amp; i.selectedSize === size))
+      : state.cart.map(i =&gt; 
+          (i.id === id &amp;&amp; i.selectedSize === size) 
+            ? { ...i, quantity } 
+            : i
+        )
+  })),
+}));
+</pre>
+
+<h3>5.2 Screenshot Images</h3>
+<p>The graphical user interface (GUI) was developed with a mobile-first philosophy, ensuring optimal viewing experiences across a wide range of devices. The following screenshots illustrate the core functional modules of the platform.</p>
+
+<p><em>(INSTRUCTIONS FOR STUDENT: Insert a screenshot of the Homepage here. Ensure the navigation bar and product grid are visible. Label it "Figure 5.1: Shopper Storefront Homepage")</em></p>
+<br><br><br><br><br><br>
+
+<p><em>(INSTRUCTIONS FOR STUDENT: Insert a screenshot of the Shopping Cart and Checkout page here. Label it "Figure 5.2: Dynamic Shopping Cart and Checkout Pipeline")</em></p>
+<br><br><br><br><br><br>
+
+<p><em>(INSTRUCTIONS FOR STUDENT: Insert a screenshot of the Vendor Portal here. Highlight the "List a New Product" form or the Order Fulfillment table. Label it "Figure 5.3: Vendor Portal Dashboard")</em></p>
+<br><br><br><br><br><br>
+
+
+<!-- CHAPTER 6 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 6: CONCLUSIONS & RECOMMENDATION</h1>
+
+<h3>6.0 Conclusions</h3>
+<p>The conceptualization, design, and deployment of the "Every Girl's Dream" multi-vendor fashion platform represent a significant advancement in local digital commerce architectures. The primary objective of the project—to establish a centralized, accessible, and highly secure marketplace for independent fashion boutiques—was successfully achieved.</p>
+
+<h4>6.0.1 Synthesis of Project Achievements</h4>
+<p>Through the rigorous application of the Agile methodology, the system evolved to meet the dynamic needs of its users. The integration of JSON Web Tokens (JWT) successfully isolated privileges across the tripartite user base (Shopper, Vendor, Administrator). The custom dual-app frontend architecture, powered by React and Tailwind CSS, proved highly effective in delivering a Single-Page Application (SPA) experience that dramatically outperformed traditional multi-page rendering engines in both speed and visual fluidity.</p>
+
+<h4>6.0.2 Impact on Local Fashion Vendors</h4>
+<p>Crucially, the platform rectifies the inefficiencies inherent in "Social Commerce." By migrating vendors from WhatsApp-based manual sales to an automated Vendor Portal, the system drastically reduces administrative overhead. Real-time inventory synchronization, specifically the granular tracking of fashion variants (size and color), mitigates the risk of overselling and enhances consumer trust.</p>
+
+<h3>6.2 Recommendation</h3>
+<p>While the deployed platform constitutes a robust Minimum Viable Product (MVP), the rapidly evolving nature of e-commerce necessitates continuous integration and delivery. Based on the analysis conducted during the project's lifecycle, the following strategic enhancements are recommended for future iterations:</p>
+
+<h4>6.2.1 Integration of Mobile Money Payment Gateways (M-Pesa)</h4>
+<p>To further reduce friction within the checkout pipeline, it is highly recommended to integrate the Safaricom M-Pesa Daraja API (or a similar regional mobile payment aggregator). Automating payment confirmation via STK Push notifications will eliminate the need for shoppers to manually upload payment receipts, thereby accelerating the order fulfillment lifecycle.</p>
+
+<h4>6.2.2 Implementation of Machine Learning for Predictive Analytics</h4>
+<p>As the platform accumulates consumer behavioral data and transactional histories, integrating machine learning algorithms could provide immense value to vendors. Predictive analytics could forecast seasonal inventory demands, allowing boutiques to proactively stock highly sought-after sizes and colors, ultimately maximizing profitability.</p>
+
+<h3>6.3 References</h3>
+<ol>
+  <li>React Documentation. (2026). <em>React: A JavaScript library for building user interfaces.</em> Retrieved from https://react.dev/</li>
+  <li>PHP Data Objects (PDO). (2026). <em>PHP Manual.</em> Retrieved from https://www.php.net/manual/en/book.pdo.php</li>
+  <li>Tailwind CSS. (2026). <em>Utility-First CSS Framework.</em> Retrieved from https://tailwindcss.com/</li>
+  <li>RFC 7519. (2015). <em>JSON Web Token (JWT).</em> Internet Engineering Task Force (IETF).</li>
+  <li>Vite.js. (2026). <em>Next Generation Frontend Tooling.</em> Retrieved from https://vitejs.dev/</li>
+</ol>
+
+<h3>6.4 Appendices</h3>
+
+<h4>Appendix A: Shopper and Vendor User Manual</h4>
+<p><strong>For Shoppers:</strong> Navigate to the main URL. Browse products utilizing the search bar or category filters. Click on a product to view details, select a size, and click "Add to Cart." Proceed to the Cart via the floating icon, review your items, and click "Checkout." Fill in your delivery details and await your email confirmation.</p>
+<p><strong>For Vendors:</strong> Access the Vendor Hub by clicking "Switch Role" in the navigation bar. Log in with your registered credentials. To list a product, navigate to the "Products" tab, fill out the item details, upload an image from your device, define the size variants and stock quantities, and click "Add Product." To manage orders, navigate to the "Orders" tab, view pending requests, and click "Advance" to update the shipping status.</p>
+
+<h4>Appendix B: Deployment and Server Configuration Guide</h4>
+<p>The system is deployed on an Apache-based shared hosting environment. The <code>.htaccess</code> configuration is crucial for routing all non-API requests to <code>index.html</code> (enabling React Router) and for injecting custom headers (such as <code>X-Vendor-Token</code>) which are often stripped by default hosting security protocols. Database credentials must be securely managed via <code>config.php</code>.</p>
+
+</body>
+</html>

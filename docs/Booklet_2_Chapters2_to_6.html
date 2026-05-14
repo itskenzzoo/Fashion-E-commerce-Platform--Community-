@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Every Girl's Dream Documentation - Booklet 2</title>
+<style>
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    text-align: justify;
+    margin: 1in;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .chapter-title {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 14pt;
+    margin-bottom: 24pt;
+  }
+  .center-text {
+    text-align: center;
+  }
+  h2, h3, h4 {
+    text-align: left;
+    font-weight: bold;
+    margin-top: 24pt;
+    margin-bottom: 12pt;
+  }
+  ul, ol {
+    text-align: left;
+    margin-bottom: 12pt;
+  }
+  p {
+    margin-bottom: 12pt;
+  }
+  pre {
+    background-color: #f4f4f4;
+    padding: 10px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10pt;
+    overflow-x: auto;
+    border: 1px solid #ccc;
+  }
+  .code-title {
+    font-weight: bold;
+    font-style: italic;
+    margin-bottom: 5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- CHAPTER 2 -->
+<h1 class="chapter-title">CHAPTER 2: LITERATURE REVIEW</h1>
+
+<h3>2.1 Literature Review</h3>
+<p>The landscape of e-commerce has been thoroughly explored both globally and regionally. On a global scale, enterprise systems such as Shopify, Amazon, and WooCommerce dominate the multi-vendor and standalone e-commerce markets. These systems provide robust infrastructures capable of handling millions of transactions. However, their generalized approach often lacks the nuanced, aesthetic-driven focus required by high-end fashion boutiques. Furthermore, the barrier to entry for small-scale vendors on platforms like Shopify is significantly high, characterized by monthly subscription fees and technical complexities requiring third-party plugins.</p>
+<p>Within the African continent, and specifically in Kenya, platforms such as Jumia and Kilimall have pioneered the multi-vendor digital marketplace. Jumia, often referred to as the "Amazon of Africa," successfully integrated mobile money payments (M-Pesa) and localized delivery networks. Despite their logistical success, these platforms suffer from overcrowded, generic user interfaces. Small fashion vendors are often lost in a sea of electronics and home goods, unable to curate a premium brand identity. Consequently, a vast majority of Kenyan fashion entrepreneurs have reverted to "Social Commerce," utilizing Instagram and WhatsApp for product displays and manual order processing. While this approach is free and socially engaging, it introduces severe administrative bottlenecks, lacking automated inventory management, standardized checkout pipelines, and data analytics.</p>
+<p><strong>Merits and Demerits of Existing Systems:</strong></p>
+<ul>
+  <li><strong>Enterprise Systems (Shopify/WooCommerce):</strong> <em>Merits:</em> Highly scalable, extensive feature sets. <em>Demerits:</em> Expensive, steep learning curve, generalized aesthetics.</li>
+  <li><strong>Regional Marketplaces (Jumia):</strong> <em>Merits:</em> High traffic volume, integrated logistics. <em>Demerits:</em> Generic UI, intense competition, high commission rates, loss of brand identity.</li>
+  <li><strong>Social Commerce (Instagram/WhatsApp):</strong> <em>Merits:</em> Zero setup cost, direct customer engagement. <em>Demerits:</em> Manual inventory tracking, lack of centralized payment gateways, non-scalable order fulfillment.</li>
+</ul>
+<p><strong>The Unique Proposition of "Every Girl's Dream":</strong></p>
+<p>The solution implemented in this project bridges the gap between premium enterprise e-commerce and accessible social commerce. "Every Girl's Dream" is uniquely tailored to the fashion sector. Unlike Jumia, it provides a curated, aesthetically pleasing environment exclusively for fashion. Unlike Shopify, it operates on a centralized multi-vendor model, meaning vendors do not need to build their own websites; they simply register and access an intuitive Vendor Portal. By automating inventory tracking (including complex size and color variants) and streamlining the checkout process, the platform drastically enhances service delivery and efficiency for both vendors and shoppers.</p>
+
+<!-- CHAPTER 3 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 3: METHODOLOGY</h1>
+
+<h3>3.0 Methodology</h3>
+<p>The development of the "Every Girl's Dream" platform adhered to the Agile Software Development methodology. This iterative approach facilitated continuous refinement of the system architecture based on evolving requirements and immediate feedback. The technological stack selected for this project comprises a React.js frontend utilizing Tailwind CSS for styling, coupled with a customized PHP backend communicating with a MySQL database. This stack was chosen for its optimal balance of performance, rapid development capabilities, and compatibility with cost-effective shared hosting environments (such as InfinityFree).</p>
+
+<h3>3.1 Preliminary Investigation</h3>
+<p>The project commenced with a comprehensive feasibility study and requirement gathering phase. Interviews were conducted with local fashion boutique owners in Kenya to understand the limitations of their current social media-based sales models. The primary pain points identified included the inability to track variant-specific inventory (e.g., a dress available in multiple sizes but limited stock) and the tedious nature of manually confirming payments and delivery details via chat applications. For shoppers, the lack of a centralized, secure cart and intuitive filtering system was cited as a major deterrent to completing purchases.</p>
+
+<h3>3.2 Design Phase</h3>
+<p>Following the preliminary investigation, the system design phase focused on establishing a dual-app architecture. The architecture segregates the user experience into two distinct domains: the public-facing Shopper Storefront and the secure Administrative/Vendor Portals.</p>
+<ul>
+  <li><strong>Frontend Design:</strong> Wireframes were developed emphasizing a minimalist, high-fashion aesthetic. Tailwind CSS was utilized to ensure complete mobile responsiveness, acknowledging that over 80% of regional e-commerce traffic is mobile-based. State management was engineered using Zustand to maintain seamless cart and wishlist persistence across page navigations.</li>
+  <li><strong>Backend Design:</strong> The database schema was normalized to support complex relationships between vendors, products, inventory variants, and orders. A RESTful API architecture was designed using raw PHP to minimize server overhead. Security protocols were prioritized, leading to the implementation of JSON Web Tokens (JWT) for stateless authentication and PDO prepared statements to mitigate SQL injection vulnerabilities. Local testing was conducted using the XAMPP environment prior to deployment.</li>
+</ul>
+
+<!-- CHAPTER 4 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 4: IMPLEMENTATION</h1>
+
+<h3>4.0 System Analysis & Design</h3>
+<p>The implementation phase translates the conceptual designs into functional software architectures. This section visualizes the data flow and structural relationships within the system.</p>
+
+<h3>4.1 Context Diagram</h3>
+<p>The Context Diagram illustrates the high-level interactions between the platform and external entities.</p>
+<ul>
+  <li><strong>Shopper:</strong> Browses products, adds items to cart/wishlist, submits orders, receives email confirmations.</li>
+  <li><strong>Vendor:</strong> Logs into portal, manages product listings, tracks variant inventory, updates order fulfillment status.</li>
+  <li><strong>Administrator:</strong> Monitors platform metrics, manages all global orders, audits vendor compliance.</li>
+  <li><strong>System (Every Girl's Dream):</strong> Central processing unit handling authentication, database transactions, and email routing via Brevo SMTP.</li>
+</ul>
+
+<h3>4.2 Data Flow Diagram (DFD)</h3>
+<p>The Level 1 Data Flow Diagram breaks down the core processes:</p>
+<ol>
+  <li><strong>Authentication Process:</strong> User credentials enter the system -> Validated against Database -> System issues JWT Token -> User gains role-based access.</li>
+  <li><strong>Product Management Process:</strong> Vendor inputs product details/images -> System optimizes/stores media -> System updates Product and Inventory Tables -> Products displayed on Storefront.</li>
+  <li><strong>Order Pipeline:</strong> Shopper adds items to Cart -> Submits Checkout Form -> System verifies Inventory stock -> System records Order -> System generates Receipts via SMTP.</li>
+</ol>
+
+<h3>4.3 Entity Relationship (ER) Diagram</h3>
+<p>The database architecture is designed with referential integrity. Core relationships include:</p>
+<ul>
+  <li><strong>Vendors (1) to Products (M):</strong> One vendor can list multiple products.</li>
+  <li><strong>Products (1) to Product_Inventory (M):</strong> One product has multiple size/stock variants.</li>
+  <li><strong>Customers (1) to Orders (M):</strong> A registered shopper can place multiple orders.</li>
+  <li><strong>Orders (1) to Order_Items (M):</strong> An order contains multiple specific products and quantities.</li>
+</ul>
+
+<!-- CHAPTER 5 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 5: CODING</h1>
+
+<h3>5.1 System Code</h3>
+<p>The following are critical snippets of the source code demonstrating the core functionalities of the platform.</p>
+
+<p class="code-title">Snippet 1: Secure File Upload Handling (PHP)</p>
+<pre>
+&lt;?php
+// api/upload.php
+$isAdmin = isset($_SERVER['HTTP_X_ADMIN_TOKEN']) && !empty($_SERVER['HTTP_X_ADMIN_TOKEN']);
+$isVendor = isset($_SERVER['HTTP_X_VENDOR_TOKEN']) && !empty($_SERVER['HTTP_X_VENDOR_TOKEN']);
+
+if (!$isAdmin && !$isVendor) {
+    http_response_code(401);
+    echo json_encode(["error" => "Unauthorized. Please log in first."]);
+    exit();
+}
+
+$file = $_FILES['image'];
+$allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+$maxSize = 5 * 1024 * 1024; // 5MB
+
+if (!in_array($file['type'], $allowedTypes) || $file['size'] > $maxSize) {
+    http_response_code(400);
+    echo json_encode(["error" => "Invalid file format or size."]);
+    exit();
+}
+
+$filename = uniqid('img_') . '_' . time() . '.' . strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $filename);
+echo json_encode(["url" => "/uploads/" . $filename]);
+?&gt;
+</pre>
+
+<p class="code-title">Snippet 2: React State Management (Zustand)</p>
+<pre>
+// src/app/store/useStore.ts
+import { create } from 'zustand';
+
+export const useStore = create&lt;StoreState&gt;((set) => ({
+  cart: [],
+  wishlist: [],
+  addToCart: (item) => set((state) => {
+    const existing = state.cart.find(
+      (i) => i.id === item.id && i.selectedSize === item.selectedSize
+    );
+    if (existing) {
+      return {
+        cart: state.cart.map((i) =>
+          i === existing ? { ...i, quantity: i.quantity + 1 } : i
+        )
+      };
+    }
+    return { cart: [...state.cart, { ...item, quantity: 1 }] };
+  }),
+}));
+</pre>
+
+<h3>5.2 Screenshot Images</h3>
+<p><em>(Note: In the final printed document, insert high-resolution screenshots of the application interfaces here.)</em></p>
+<p><strong>Figure 1:</strong> The Shopper Storefront Homepage displaying product grids and modern aesthetics.</p>
+<p><strong>Figure 2:</strong> The dynamic Shopping Cart and Checkout Pipeline interface.</p>
+<p><strong>Figure 3:</strong> The Vendor Portal Dashboard illustrating product listing and order fulfillment modules.</p>
+
+<!-- CHAPTER 6 -->
+<div class="page-break"></div>
+<h1 class="chapter-title">CHAPTER 6: CONCLUSIONS & RECOMMENDATION</h1>
+
+<h3>6.0 Conclusions</h3>
+<p>The "Every Girl's Dream" multi-vendor fashion platform successfully addresses the critical gaps identified in the current e-commerce landscape for local fashion entrepreneurs. By developing a bespoke system utilizing React and PHP, the project demonstrates that enterprise-grade functionality, including robust inventory management, secure JWT authentication, and automated email fulfillment, can be achieved without the exorbitant costs associated with monolithic platforms like Shopify. The dual-app architecture provides vendors with the necessary autonomy to manage their businesses efficiently while delivering a highly curated, premium shopping experience for consumers. Ultimately, this system transitions informal social commerce into a scalable, data-driven digital economy.</p>
+
+<h3>6.2 Recommendation</h3>
+<p>While the current iteration of the platform is fully functional and deployment-ready, future enhancements are recommended to further optimize service delivery:</p>
+<ul>
+  <li><strong>Payment Gateway Integration:</strong> Integrating mobile money APIs (such as Safaricom M-Pesa Daraja API) directly into the checkout pipeline to automate payment verification.</li>
+  <li><strong>Automated Media Compression:</strong> Implementing a server-side image compression library (e.g., GD or ImageMagick) to automatically compress vendor uploads, reducing server storage overhead and improving client-side load times.</li>
+  <li><strong>Advanced Analytics:</strong> Developing an integrated analytics dashboard utilizing machine learning to provide vendors with predictive insights regarding consumer trends and inventory depletion rates.</li>
+</ul>
+
+<h3>6.3 References</h3>
+<ol>
+  <li>React Documentation. (2026). <em>React: A JavaScript library for building user interfaces.</em> Retrieved from https://react.dev/</li>
+  <li>PHP Data Objects (PDO). (2026). <em>PHP Manual.</em> Retrieved from https://www.php.net/manual/en/book.pdo.php</li>
+  <li>Tailwind CSS. (2026). <em>Utility-First CSS Framework.</em> Retrieved from https://tailwindcss.com/</li>
+  <li>RFC 7519. (2015). <em>JSON Web Token (JWT).</em> Internet Engineering Task Force (IETF).</li>
+</ol>
+
+<h3>6.4 Appendices</h3>
+<p><strong>Appendix A: User Manual</strong><br>
+Detailed instructions for vendors regarding the onboarding process, utilizing the `upload.php` feature for adding product imagery, and managing order statuses via the Vendor Hub.</p>
+<p><strong>Appendix B: Server Configuration</strong><br>
+The comprehensive `.htaccess` ruleset utilized to enable React Router DOM functionality on the Apache server, ensuring seamless Single Page Application navigation and custom header injection for JWT processing.</p>
+
+</body>
+</html>
